@@ -1,269 +1,800 @@
-# tinygen
-A small, experimental GPT-style language model that can be trained directly on an iPhone using Python and NumPy.**
+# TinyGen
 
-TinyGen began as a personal experiment: could a custom language model do more than run inference on an iPhone—could it actually **train on the device**? This repository shares earlier versions of the project so anyone interested can study the implementation, modify it, and take it in a different direction.
+### A GPT-style language model trained on an iPhone. Built from scratch with NumPy.
 
-This is a hobby/research project, **not a production chatbot or a pretrained general-purpose assistant**. The more advanced private version is not included in this release.
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-Powered-013243?logo=numpy)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Linux%20%7C%20macOS%20%7C%20Windows-lightgrey)
+![Status](https://img.shields.io/badge/Status-Experimental-orange)
 
-## What's included
+**No PyTorch. No TensorFlow. No dedicated GPU required.**
+
+TinyGen is a lightweight, experimental, decoder-only transformer language model designed to explore how far generative AI can be pushed on resource-constrained hardware, including an iPhone.
+
+The project implements its own transformer architecture, training pipeline, byte-level BPE tokenizer, backpropagation, optimizers, checkpoint system, and autoregressive text generation using Python and NumPy.
+
+It began with a simple question:
+
+> Could I build and train my own generative language model entirely on an iPhone?
+
+The answer was yes.
+
+---
+
+## 📱 Trained on an iPhone
+
+An earlier experimental version of TinyGen was successfully trained locally on an iPhone using a dataset containing approximately 14 million training tokens.
+
+| Training specification | Value |
+|---|---:|
+| Parameters | 3.51 million |
+| Training tokens | 14,006,586 |
+| Vocabulary size | 4,096 |
+| Transformer layers | 6 |
+| Attention heads | 4 |
+| Embedding dimensions | 192 |
+| Context length | 256 tokens |
+| Learning rate | 0.002 |
+| Recorded validation loss | 2.108 |
+| Recorded perplexity | ~8.2 |
+| Training hardware | iPhone |
+| Remote training server | None |
+
+These results come from an earlier personal training experiment. They are included to demonstrate the feasibility of on-device transformer training.
+
+They are not standardized benchmarks or guaranteed performance figures for every configuration.
+
+---
+
+## ✨ Features
+
+### Transformer architecture
+
+- Decoder-only GPT-style transformer
+- Multi-head causal self-attention
+- Learned positional embeddings
+- Token embeddings
+- Residual connections
+- Layer normalization
+- GELU activation functions
+- Feed-forward neural networks
+- Tied input and output embeddings
+- Configurable model dimensions
+
+### Training
+
+- Handwritten forward and backward propagation
+- AdamW optimizer
+- Adafactor optimizer
+- Lion optimizer
+- Cosine learning rate scheduling
+- Learning rate warmup
+- Gradient clipping
+- Gradient accumulation
+- Dropout regularization
+- Validation loss and perplexity tracking
+- Resumable training checkpoints
+- Automatic best-model checkpointing
+- Numerical gradient checking
+
+### Memory optimization
+
+- Activation checkpointing
+- Optional FP16 activation storage
+- Optional FP16 KV cache storage
+- Optional FP16 checkpoint weight storage
+- Chunked cross-entropy computation
+- Memory-efficient optimizer options
+- Cached tokenized datasets
+- Configurable batch sizes and context lengths
+
+### Text generation
+
+- Autoregressive token generation
+- Temperature sampling
+- Top-k sampling
+- KV caching
+- Seed-controlled generation
+- Configurable generation length
+- End-of-text token detection
+- Interactive generation support
+
+### Mobile experimentation
+
+- CPU-based NumPy execution
+- Optional iOS battery monitoring
+- Optional thermal monitoring
+- Configurable training pauses
+- Training time limits
+- Local checkpoint storage
+- Offline training with local datasets
+
+---
+
+## 🧠 Why TinyGen?
+
+Modern language models often depend on large machine learning frameworks, specialized hardware, and significant computational resources.
+
+TinyGen explores what can be achieved with a much smaller setup.
+
+The project's goals include:
+
+- Making transformer internals easier to understand.
+- Exploring language model training on mobile devices.
+- Experimenting with limited memory and computing power.
+- Understanding the mathematics behind generative AI.
+- Implementing neural network training without automatic differentiation.
+- Giving developers a small, understandable codebase to modify.
+
+Nearly every major component of the training process is directly accessible in the source code.
+
+If you want to understand how attention gradients are calculated, how optimizer states are updated, or how a transformer generates its next token, you can inspect the implementation yourself.
+
+---
+
+## 📂 Repository Structure
+
+| File | Description |
+|---|---|
+| `tinygen5.2.py` | TinyGen 0.5.2, the latest included experimental training and inference implementation. |
+| `tinygen5.py` | Earlier TinyGen implementation. |
+| `bpe_tokenizer.py` | Custom byte-level Byte Pair Encoding tokenizer. |
+| `gen.py` | Standalone interactive and one-shot generation script using the earlier TinyGen implementation. |
+| `README.md` | Documentation and usage instructions. |
+| `license` | MIT License. |
+
+For new experiments, I recommend starting with `tinygen5.2.py`.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/antoni-maker/tinygen.git
+cd tinygen
+```
+
+Alternatively, download the repository as a ZIP file and extract its contents.
+
+### 2. Install dependencies
+
+TinyGen requires Python 3 and NumPy.
+
+```bash
+python -m pip install numpy
+```
+
+The optional `regex` package provides richer Unicode pre-tokenization support.
+
+```bash
+python -m pip install regex
+```
+
+The tokenizer includes a standard-library fallback if `regex` is unavailable.
+
+### 3. Verify the implementation
+
+Run the numerical gradient checker.
+
+```bash
+python tinygen5.2.py --mode gradcheck
+```
+
+This checks the manually implemented backpropagation against numerical gradients and verifies additional implementation details, including KV cache correctness.
+
+### 4. Benchmark your hardware
+
+```bash
+python tinygen5.2.py --mode bench --preset tiny --batch 2
+```
+
+This is a useful first step when experimenting on hardware with limited memory or processing power.
+
+---
+
+## 🏋️ Training Your First Model
+
+### Quick offline test
+
+You can run a short training experiment without downloading an external dataset.
+
+```bash
+python tinygen5.2.py --mode train --fresh --preset tiny --batch 2 --steps 50 --eval 25 --vocab_size 512
+```
+
+When no dataset is specified, TinyGen uses a small built-in placeholder text.
+
+This is intended to verify that the training pipeline works. It will not produce a useful general-purpose language model.
+
+### Train using TinyStories
+
+TinyGen includes support for downloading a portion of the TinyStories dataset.
+
+```bash
+python tinygen5.2.py --mode train --fresh --preset small --data tinystories-train --max_mb 16 --steps 1000
+```
+
+This will:
+
+1. Download a capped portion of the dataset.
+2. Build or load the tokenizer.
+3. Encode the training text.
+4. Initialize the transformer.
+5. Begin training.
+6. Periodically evaluate validation loss.
+7. Save resumable checkpoints.
+
+Dataset downloads require an internet connection.
+
+### Train using your own dataset
+
+Create a plain-text file called `training.txt` and place it in the project directory.
+
+```bash
+python tinygen5.2.py --mode train --fresh --preset small --data training.txt --steps 1000
+```
+
+Multiple text files can also be supplied.
+
+```bash
+python tinygen5.2.py --mode train --data stories.txt,books.txt,science.txt --steps 2000
+```
+
+Use datasets that you have permission to train on.
+
+---
+
+## 📱 Training on an iPhone
+
+TinyGen can run inside compatible iOS Python environments that support NumPy and local file access, such as Carnets.
+
+### Getting started on iOS
+
+1. Install a compatible Python environment.
+2. Download the repository.
+3. Place the Python files in the same working directory.
+4. Ensure NumPy is available.
+5. Start with a small model configuration.
+6. Monitor battery usage, memory consumption, and device temperature.
+
+### Running inside a Jupyter notebook
+
+If your environment supports IPython notebook commands, you can run:
+
+```python
+%run tinygen5.2.py
+```
+
+Then call the training entry point directly.
+
+```python
+main([
+    "--mode", "train",
+    "--fresh",
+    "--preset", "tiny",
+    "--data", "training.txt",
+    "--batch", "2",
+    "--steps", "500",
+    "--eval", "100",
+    "--checkpoint",
+    "--fp16_storage"
+])
+```
+
+### Suggested low-memory configuration
+
+```bash
+python tinygen5.2.py --mode train --fresh --preset small --data training.txt --batch 2 --accum 4 --optim adafactor --checkpoint --fp16_storage --steps 1000
+```
+
+This configuration combines:
+
+- A reduced physical batch size
+- Gradient accumulation
+- Adafactor optimizer
+- Activation checkpointing
+- Reduced-precision storage
+
+These options can reduce memory consumption, although some introduce additional computational overhead.
+
+### Mobile training recommendations
+
+- Start with the `tiny` preset.
+- Increase model size gradually.
+- Save checkpoints regularly.
+- Avoid excessive device temperatures.
+- Keep sufficient free storage available.
+- Expect iOS background execution restrictions.
+- Use smaller batch sizes if the Python environment becomes unstable.
+
+Actual performance depends on the device, available RAM, Python environment, NumPy build, and operating system.
+
+TinyGen currently uses NumPy for computation. It does not directly implement Apple Metal, MLX, or Apple Neural Engine acceleration.
+
+---
+
+## ⚙️ Available Model Presets
+
+TinyGen 0.5.2 includes six predefined model configurations.
+
+| Preset | Layers | Heads | Embedding size | Context length |
+|---|---:|---:|---:|---:|
+| `tiny` | 3 | 4 | 96 | 64 |
+| `small` | 4 | 4 | 128 | 64 |
+| `med` | 4 | 4 | 192 | 128 |
+| `big` | 4 | 4 | 256 | 128 |
+| `plus` | 6 | 4 | 192 | 256 |
+| `large` | 6 | 4 | 256 | 256 |
+
+The total parameter count depends on the selected architecture and tokenizer vocabulary size.
+
+The `plus` preset is particularly useful for experimenting with longer text sequences and short-story generation.
+
+You can also edit the `PRESETS` dictionary in the source code to create custom model configurations.
+
+---
+
+## 💾 Checkpoints and Resuming Training
+
+TinyGen saves model information using NumPy's `.npz` format.
+
+Depending on the training configuration, generated files may include:
 
 | File | Purpose |
-| --- | --- |
-| `tinygen5.py` | Earlier NumPy-based transformer training and generation implementation. |
-| `Tinygen5.2.py` | Newer experimental training implementation with additional memory and optimizer options. |
-| `bpe_tokenizer.py` | Custom byte-level BPE tokenizer. |
-| `gen(1).py` | Standalone interactive or one-shot text generation script; currently imports `tinygen5.py`. |
+|---|---|
+| `tinygen.npz` | Latest resumable training checkpoint. |
+| `tinygen_best.npz` | Best recorded validation checkpoint. |
+| `tinygen_tokenizer.json` | Saved tokenizer configuration. |
+| `tinygen_tokens.npz` | Cached encoded training tokens. |
 
-The training code includes manually implemented forward/backward passes, GPT-style causal attention, checkpoints, configurable model sizes, and validation. Version 0.5.2 additionally includes Adafactor and Lion optimizers, activation checkpointing, optional FP16 storage, and chunked output-head computation. Training and inference run through NumPy; **this is not a Metal, MLX, or Neural Engine GPU-training implementation**.
+Training checkpoints can contain:
 
-## Requirements
+- Transformer parameters
+- Model configuration
+- Optimizer states
+- Training step
+- Best validation loss
+- Embedded tokenizer information
 
-- Python 3 with NumPy
-- Optional: [`regex`](https://pypi.org/project/regex/) for the tokenizer's richer Unicode pre-tokenization; the tokenizer has a standard-library `re` fallback
-- Enough available storage for training data and checkpoints
-- Internet access for the optional TinyStories dataset download
-
-On iPhone, use a Python environment that supports NumPy and local file access (for example, a compatible Python app). Performance, battery usage, and memory limits vary by device and environment. The optional iOS battery check uses an Objective-C bridge when one is available.
-
-Install the main dependency in an environment with `pip`:
+### Resume training
 
 ```bash
-python -m pip install numpy regex
+python tinygen5.2.py --mode train --ckpt tinygen.npz --data training.txt --steps 3000
 ```
 
-## Quick start
+The `--steps` argument specifies the total target training step.
 
-Keep the Python files in the same directory. The examples below use `Tinygen5.2.py` directly so the advanced public training options are available without renaming anything.
+For example, if your existing checkpoint is at step 1,000 and you specify 3,000 steps, training will continue for approximately 2,000 additional steps.
 
-### 1. Run a benchmark or gradient check
+### Start a completely new training run
+
+Use the `--fresh` argument.
 
 ```bash
-python Tinygen5.2.py --mode bench
-python Tinygen5.2.py --mode gradcheck
+python tinygen5.2.py --mode train --fresh --data training.txt
 ```
 
-### 2. Train a small model
+**Important:** Use a different checkpoint filename or back up your existing files before starting a fresh experiment if you want to preserve your previous model.
+
+---
+
+## 💬 Generating Text
+
+Once you have trained a model, you can generate text from a prompt.
+
+### Generate using the best validation checkpoint
 
 ```bash
-python Tinygen5.2.py --mode train --fresh --preset small --data tinystories --max_mb 16 --steps 1000
+python tinygen5.2.py --mode gen --best --prompt "Once upon a time" --n 200
 ```
 
-The script downloads a capped portion of the [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) dataset, builds/uses a BPE tokenizer, and saves training checkpoints. Dataset access requires an internet connection and is subject to the dataset's own terms.
-
-For a more memory-conscious experiment:
+### Generate using the latest checkpoint
 
 ```bash
-python Tinygen5.2.py --mode train --fresh --preset small --data tinystories --max_mb 16 --steps 1000 --batch 4 --accum 4 --optim adafactor --checkpoint --fp16_storage
+python tinygen5.2.py --mode gen --prompt "There was a little robot" --n 200
 ```
 
-These are **example configurations**, not guaranteed to be optimal or stable on every device. Training can consume significant battery power and produce heat.
-
-### 3. Generate text
-
-After training has produced a checkpoint:
+### Customize sampling
 
 ```bash
-python Tinygen5.2.py --mode gen --best --prompt "Once upon a time" --n 200
+python tinygen5.2.py --mode gen --best --prompt "Deep inside the forest" --n 300 --temp 0.8 --topk 20 --seed 42
 ```
 
-Alternatively, use the standalone generator with the older `tinygen5.py` implementation:
+### Sampling parameters
+
+| Argument | Description |
+|---|---|
+| `--prompt` | Initial text supplied to the model. |
+| `--n` | Maximum number of new tokens to generate. |
+| `--temp` | Controls sampling randomness. |
+| `--topk` | Restricts sampling to the highest-ranked tokens. |
+| `--seed` | Sets the random seed for reproducibility. |
+| `--best` | Loads the best validation checkpoint. |
+
+Lower temperatures generally produce more predictable output. Higher temperatures introduce greater variety and may reduce coherence.
+
+### Interactive generation
+
+The included standalone generator supports repeated prompts.
 
 ```bash
-python 'gen(1).py' --prompt "Once upon a time" --n 200
+python gen.py
 ```
 
-`gen(1).py` currently imports `tinygen5.py`, **not** `Tinygen5.2.py`. For 0.5.2 checkpoints, use the `--mode gen` command in `Tinygen5.2.py` unless you deliberately adapt the standalone generator and confirm checkpoint compatibility. The standalone generator can also be run without `--prompt` for repeated interactive prompts; it does not maintain a persistent multi-turn chat history.
+Or a single prompt:
 
-## Training and model configuration
+```bash
+python gen.py --prompt "Once upon a time" --n 200
+```
 
-The code provides several named presets (`tiny`, `small`, `med`, `big`, `plus`, and `large`) that change transformer depth, attention heads, embedding width, and context length. Use `--preset` to select one.
+The standalone generator currently imports the earlier `tinygen5.py` implementation. For TinyGen 0.5.2 checkpoints, use the generation mode built into `tinygen5.2.py`.
 
-Selected 0.5.2 options:
+---
 
-| Flag | Function |
-| --- | --- |
-| `--optim adamw`, `adafactor`, or `lion` | Choose an optimizer. |
-| `--batch N` | Set microbatch size. |
-| `--accum N` | Accumulate gradients across multiple microbatches. |
-| `--checkpoint` | Recompute activations to reduce memory usage. |
+## 🏗️ How TinyGen Works
+
+### Model architecture
+
+```text
+              Input Text
+                   │
+                   ▼
+          Byte-Level BPE Tokenizer
+                   │
+                   ▼
+                Token IDs
+                   │
+                   ▼
+         Token + Position Embeddings
+                   │
+                   ▼
+       ┌─────────────────────────┐
+       │     Transformer Block   │
+       │                         │
+       │    Layer Normalization  │
+       │            │            │
+       │            ▼            │
+       │    Causal Attention     │
+       │            │            │
+       │            ▼            │
+       │    Residual Connection  │
+       │            │            │
+       │            ▼            │
+       │    Layer Normalization  │
+       │            │            │
+       │            ▼            │
+       │    Feed-Forward + GELU  │
+       │            │            │
+       │            ▼            │
+       │    Residual Connection  │
+       └─────────────────────────┘
+                   │
+             Repeat L times
+                   │
+                   ▼
+          Final Layer Normalization
+                   │
+                   ▼
+            Tied Output Head
+                   │
+                   ▼
+             Token Logits
+                   │
+                   ▼
+          Next-Token Prediction
+```
+
+### Training process
+
+TinyGen learns through next-token prediction.
+
+For example:
+
+```text
+Input:   The little cat sat
+Target:  little cat sat down
+```
+
+The model predicts the next token at each position in the sequence.
+
+The training pipeline then:
+
+1. Calculates the prediction logits.
+2. Computes cross-entropy loss.
+3. Manually propagates gradients backward.
+4. Clips gradients when necessary.
+5. Updates model parameters.
+6. Repeats across training batches.
+
+All major gradient calculations are implemented directly using NumPy.
+
+---
+
+## 🔬 Memory Optimization Techniques
+
+One of the main goals of TinyGen is reducing the hardware requirements of transformer training.
+
+### Activation checkpointing
+
+```bash
+--checkpoint
+```
+
+Reduces memory required for stored intermediate activations by recomputing portions of the forward pass during backpropagation.
+
+### FP16 storage
+
+```bash
+--fp16_storage
+```
+
+Stores selected activation caches, KV caches, and eligible best-checkpoint weights using 16-bit floating-point values.
+
+This does not convert the entire training pipeline to FP16.
+
+### Gradient accumulation
+
+```bash
+--batch 2 --accum 8
+```
+
+Processes smaller batches across multiple forward and backward passes before applying an optimizer update.
+
+An example effective batch size:
+
+```text
+Physical batch size:       2
+Accumulation steps:        8
+Effective batch size:     16
+```
+
+### Adafactor
+
+```bash
+--optim adafactor
+```
+
+Uses factored second-moment estimates for eligible parameter matrices to reduce optimizer state memory.
+
+### Chunked output computation
+
+```bash
+--head_chunk 256
+```
+
+Computes cross-entropy in smaller token chunks to reduce peak memory usage associated with the vocabulary output layer.
+
+### KV caching
+
+Previously calculated attention keys and values are reused during autoregressive generation to reduce repeated computation.
+
+---
+
+## 📊 Experimental Training Results
+
+During an earlier on-device training experiment, TinyGen demonstrated improving next-token prediction across recorded validation checkpoints.
+
+| Metric | Earlier validation | Later validation |
+|---|---:|---:|
+| Validation loss | 2.249 | 2.108 |
+| Perplexity | ~9.5 | ~8.2 |
+
+The experiment demonstrated that a custom transformer could be trained locally on an iPhone and learn recognizable natural-language patterns.
+
+### Example generated text
+
+The following is an excerpt from an earlier training session at step 3,300.
+
+> Once upon a time, there was a gentle cat named Tom. Tom was a happy cat who liked to help people. One day, Tom saw a big tree with a big hole in it.
+
+The model demonstrated basic sentence formation, recurring characters, and recognizable short-story structure.
+
+As expected for a model of this size, longer generations can contain repetition, logical inconsistencies, and unusual narrative decisions.
+
+These experimental results are specific to the original training data, tokenizer, model configuration, and validation split.
+
+---
+
+## 🛠️ Command-Line Reference
+
+### General configuration
+
+| Argument | Description |
+|---|---|
+| `--mode` | Select train, gen, bench, or gradcheck. |
+| `--preset` | Select the transformer configuration. |
+| `--data` | Specify training data. |
+| `--ckpt` | Specify the checkpoint path. |
+| `--tokenizer` | Specify the tokenizer file. |
+| `--vocab_size` | Set the target vocabulary size. |
+| `--max_mb` | Limit dataset download size. |
+| `--fresh` | Start a fresh training experiment. |
+
+### Training configuration
+
+| Argument | Description |
+|---|---|
+| `--steps` | Total target training steps. |
+| `--batch` | Physical batch size. |
+| `--accum` | Gradient accumulation steps. |
+| `--lr` | Override the learning rate. |
+| `--drop` | Override the dropout rate. |
+| `--optim` | Select AdamW, Adafactor, or Lion. |
+| `--eval` | Validation interval. |
+| `--log` | Training logging interval. |
+| `--checkpoint` | Enable activation checkpointing. |
 | `--fp16_storage` | Enable selected FP16 storage optimizations. |
-| `--head_chunk N` | Configure chunking for the output/loss head. |
-| `--pause N` | Add a delay between steps. |
-| `--min_battery N` | Set the optional battery guard threshold. |
-| `--ckpt PATH` | Choose checkpoint path. |
-| `--fresh` | Start a fresh training run. |
+| `--head_chunk` | Configure output computation chunk size. |
 
-For the complete list, inspect the argument definitions near the end of `Tinygen5.2.py`.
+### Device management
 
-## Limitations
+| Argument | Description |
+|---|---|
+| `--minutes` | Limit training duration. |
+| `--pause` | Pause between training steps. |
+| `--min_battery` | Configure the minimum battery threshold when supported. |
 
-- Models trained only on short stories tend to **continue stories**, not behave like instruction-following chatbots.
-- Small models can produce fluent sentences while losing track of characters, events, or context.
-- The context window depends on the selected preset; long generations may discard earlier tokens.
-- This implementation is experimental and may be slow on mobile CPUs.
-- The repository does not include a trained checkpoint, full dataset, iOS application, or the author's latest private model.
-- No performance, stability, or device compatibility guarantees are made.
+For the complete list of options, run:
 
-## Ideas for forks
+```bash
+python tinygen5.2.py --help
+```
 
-You're welcome to explore larger models, new datasets, conversational fine-tuning, custom optimizers, quantization, alternative attention mechanisms, native iOS interfaces, Metal/MLX acceleration, or entirely different architectures. Those are **possible directions**, not features claimed to be implemented here.
+---
 
-## Project status and contributions
+## ⚠️ Limitations
 
-**Released as-is; no active maintenance or support is promised.** Forks and experiments are welcome. Opening an issue or pull request does not guarantee a response or a merge.
+TinyGen is an experimental language modeling project.
 
-## License
+Important limitations include:
 
-TinyGen's original source code is released under the [MIT License](LICENSE). You may use, copy, modify, distribute, sublicense, and sell copies, subject to preserving the copyright and permission notice. The software comes without warranty.
+- Relatively small model sizes.
+- Limited context windows.
+- CPU-dependent training performance.
+- No native GPU acceleration.
+- No automatic differentiation framework.
+- Limited reasoning and factual reliability at small parameter counts.
+- Potential repetition during text generation.
+- Hardware-dependent memory and thermal constraints.
+- No pretrained general-purpose assistant included in this release.
 
-Third-party dependencies and datasets retain their own licenses and terms. This repository's MIT License does not relicense TinyStories or any third-party material.
+The model learns from the data you provide. Its capabilities depend heavily on dataset quality, model size, tokenizer configuration, and training duration.
 
-## Background
+TinyGen is intended for experimentation, research, education, and personal projects.
 
-    TinyGen started as a challenge to run a custom model on an iPhone. The experiment went a step further: training the model locally rather than only running a pretrained model. This public release is for anyone who wants to learn from the code, improve it, or take the experiment somewhere new
+---
 
-Getting Started
+## 💡 Ideas for Forks and Experiments
 
-TinyGen is designed to run directly on an iPhone using a Python environment that supports NumPy, such as Carnets. It can also run on a computer with a compatible Python installation.
+There are many potential directions for this project.
 
-1. Installation
+### Architecture
 
-Download the repository and place the following files in the same directory:
+- Rotary positional embeddings (RoPE)
+- RMSNorm
+- SwiGLU feed-forward networks
+- Grouped-query attention
+- Sliding-window attention
+- Mixture-of-experts experiments
+- Longer context windows
 
-* tinygen5.py
-* Tinygen5.2.py
-* bpe_tokenizer.py
-* gen(1).py
+### Performance
 
-Install the required dependencies:
+- INT8 and INT4 inference quantization
+- Apple MLX integration
+- Metal acceleration
+- Improved memory management
+- Faster tokenization
+- Optimized matrix operations
+- Alternative optimizer implementations
 
-python -m pip install numpy regex
+### Training
 
-2. Starting Training
+- Instruction fine-tuning
+- LoRA and parameter-efficient fine-tuning
+- Knowledge distillation
+- Curriculum learning
+- Improved dataset preprocessing
+- Multilingual training
+- Custom domain-specific models
 
-To start a new training session using TinyGen 0.5.2:
+### Applications
 
-python Tinygen5.2.py --mode train --fresh --preset small --data tinystories-train --max_mb 16 --steps 6000
+- Offline personal assistants
+- Local document question answering
+- Educational AI applications
+- Mobile writing assistants
+- Interactive storytelling
+- Embedded language models
+- Experimental conversational AI
 
-This command will:
+These are potential development ideas and are not all implemented in the current release.
 
-* Initialize a new GPT-style transformer.
-* Download up to 16 MB of TinyStories training data from Hugging Face.
-* Train or load the BPE tokenizer.
-* Begin training for 6,000 optimizer steps.
-* Display training loss, gradient norms, step duration, and estimated remaining time.
-* Save checkpoints so training can be resumed.
+---
 
-Memory-optimized training example:
+## 🤝 Contributing
 
-python Tinygen5.2.py --mode train --fresh --preset small --data tinystories-train --max_mb 16 --steps 6000 --batch 4 --accum 4 --optim adafactor --checkpoint --fp16_storage
+Contributions, forks, experiments, and technical discussions are welcome.
 
-This enables Adafactor, gradient accumulation, activation checkpointing, and optional FP16 storage.
+Whether you are an experienced machine learning developer or someone learning how transformers work for the first time, feel free to explore the code and make it your own.
 
-Performance and memory usage depend on your device and configuration.
+If you discover an improvement, consider sharing:
 
-3. Resuming Training
+- Your device and hardware specifications.
+- Model configuration and parameter count.
+- Training speed.
+- Peak memory consumption.
+- Dataset and tokenizer configuration.
+- Validation loss and perplexity.
+- Example generated output.
+- Any optimizations you implemented.
 
-To continue training from an existing checkpoint, run the training command without --fresh:
+I would especially love to see what other people can train on mobile hardware.
 
-python Tinygen5.2.py --mode train --ckpt tinygen.npz --data tinystories-train --max_mb 16 --steps 6000
+### How to contribute
 
-Keep the original training data and checkpoint available when resuming.
+1. Fork the repository.
+2. Create a new branch.
+3. Implement your changes.
+4. Test your implementation.
+5. Submit a pull request.
 
-4. Generating Text
+This is a personal experimental project released as-is. Active maintenance, technical support, and acceptance of pull requests are not guaranteed.
 
-After training, you can generate text using your trained model.
+---
 
-python Tinygen5.2.py --mode gen --best --prompt "Once upon a time" --n 200
+## 📚 References and Further Reading
 
-For the older tinygen5.py implementation, you can use the standalone generator:
+TinyGen is built around established techniques from transformer and language modeling research.
 
-python 'gen(1).py' --prompt "Once upon a time" --n 200
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+- [Improving Language Understanding by Generative Pre-Training](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)
+- [Decoupled Weight Decay Regularization — AdamW](https://arxiv.org/abs/1711.05101)
+- [Adafactor — Adaptive Learning Rates with Sublinear Memory Cost](https://arxiv.org/abs/1804.04235)
+- [Symbolic Discovery of Optimization Algorithms — Lion](https://arxiv.org/abs/2302.06675)
+- [TinyStories Research Paper](https://arxiv.org/abs/2305.07759)
+- [TinyStories Dataset](https://huggingface.co/datasets/roneneldan/TinyStories)
+- [NumPy Documentation](https://numpy.org/doc/)
 
-The standalone generator currently imports tinygen5.py, so use the matching implementation for your checkpoint.
+---
 
-You can experiment with different prompts, temperatures, token limits, and sampling settings.
+## 📜 License
 
-TinyGen is not pretrained as a general-purpose assistant. Its output depends heavily on the dataset used during training.
+TinyGen is released under the [MIT License](license).
 
-⸻
+You are free to:
 
-Real Training Logs
+- Use the software.
+- Modify the source code.
+- Distribute modified versions.
+- Create your own projects.
+- Use the software commercially.
 
-The following is an excerpt from an actual TinyGen training session performed locally on an iPhone.
+The original copyright and permission notice must be preserved in accordance with the MIT License.
 
-These logs are from an earlier 3.51-million-parameter experimental model, not the latest private version. They are included to demonstrate the training process and how the model’s validation loss changed over time.
+Third-party libraries and training datasets remain subject to their respective licenses.
 
-Training configuration
+---
 
-Model:       TinyGen (earlier experimental version)
-Parameters:  3.51M
-Vocabulary:  4,096
-Layers:      6
-Heads:       4
-Embedding:   192
-Context:     256 tokens
-Train tokens: 14,006,586
-Optimizer LR: 0.002
-Training:    On-device iPhone
+## 👨‍💻 About the Project
 
-Actual training output
+TinyGen was created by [antoni-maker](https://github.com/antoni-maker) as a personal experiment in artificial intelligence, transformer architecture, and mobile computing.
 
-[resume] step 2550 from plus.npz
-[data] token cache hit (14,743,775 tokens)
-[model] 3.51M params | vocab 4096
-        L=6 H=4 d=192 ctx=256
-        14,006,586 train tokens
-        dropout 0.0 | lr 0.002
-step 2560/6000 loss 2.557 gn 0.68 0.55s/step
-step 2600/6000 loss 2.362 gn 0.68 1.14s/step
-step 2640/6000 loss 2.254 gn 0.68 1.17s/step
-step 2700/6000 loss 2.316 gn 0.63 1.19s/step
-  val 2.249 (ppl 9.5) * best
-step 2840/6000 loss 2.178 gn 0.71 1.22s/step
-  val 2.227 (ppl 9.3) * best
-step 3000/6000 loss 2.290 gn 0.69 1.23s/step
-  val 2.203 (ppl 9.1) * best
-step 3140/6000 loss 2.008 gn 0.62 1.24s/step
-  val 2.183 (ppl 8.9) * best
-step 3300/6000 loss 2.306 gn 0.69 1.23s/step
-  val 2.161 (ppl 8.7) * best
-step 3440/6000 loss 2.141 gn 0.68 1.27s/step
-  val 2.141 (ppl 8.5) * best
-step 3600/6000 loss 2.044 gn 0.66 1.24s/step
-  val 2.127 (ppl 8.4) * best
-step 3740/6000 loss 2.065 gn 0.68 1.23s/step
-  val 2.108 (ppl 8.2) * best
+What started as a challenge to build a small language model eventually became an exploration of how much of the AI training process could be implemented and executed directly on a phone.
 
-Example Generated Output
+The versions published in this repository represent earlier stages of TinyGen's development. More advanced private experimental versions are not included in this release.
 
-The following story was generated during that earlier training session at step 3,300:
+I'm sharing this project because I believe people should be able to explore, understand, and experiment with artificial intelligence even if they don't have access to expensive computing hardware.
 
-Once upon a time, there was a gentle cat named Tom. Tom was a happy cat who liked to help people. One day, Tom saw a big tree with a big hole in it. He wanted to eat the tree, so he ran to the tree. Tom saw a little bird on the tree. The bird was sad because he lost. Tom wanted to help the bird. He asked the bird, “Why are you sad, Tom?” The bird said, “I am a magic friend. I have many friends there.” Tom was so happy and played with the bird. They learned that helping others will make them happy. And they all lived happily ever after.
+If you can make TinyGen faster, smaller, smarter, or train something significantly larger on an iPhone, I would love to see it.
 
-The generated text demonstrates basic sentence formation and recognizable narrative structure, although character consistency, reasoning, and long-range coherence remain limited.
+That's the whole point of making it public.
 
-Training Results
+---
 
-Across the displayed validation checkpoints:
+⭐ **If you find TinyGen interesting, consider starring the repository.**
 
-* Validation loss decreased from 2.249 to 2.108.
-* Perplexity decreased from approximately 9.5 to 8.2.
-* The model demonstrated continued improvement in next-token prediction.
-* Training was performed locally on an iPhone without a remote training server.
-
-These are experimental results, not standardized benchmarks. Performance will vary depending on hardware, model configuration, training data, and software environment.
-
-⸻
-
-Contributing and Experimenting
-
-TinyGen is released as an open-source experimental project.
-
-You’re welcome to fork it, modify the architecture, improve performance, experiment with larger models, implement new optimizers, or take the project in an entirely different direction.
-
-The project is provided as-is, without guaranteed maintenance or technical support.
-
-If you can make it faster, smaller, smarter, or train something significantly larger on an iPhone, go for it.
-
-That’s the whole point of making it public.
+🍴 **Fork it. Experiment with it. See how far you can push it.**
